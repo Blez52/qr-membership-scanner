@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>BPrimo</title>
 
   <link rel="apple-touch-icon" href="logo.png">
@@ -17,12 +17,13 @@
 
   <style>
     html, body { margin: 0; height: 100%; background: #181818; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     #landing {
       min-height: 100vh;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       color: #e8e8e8; font-family: Georgia, 'Times New Roman', serif; text-align: center;
-      padding: 24px; box-sizing: border-box;
+      padding: 24px;
     }
     #landing img { width: 220px; height: 220px; border-radius: 28px; }
     a.btn {
@@ -30,16 +31,78 @@
       background: #b8433d; color: #fff; text-decoration: none;
       font-family: Arial, sans-serif; font-weight: bold; font-size: 18px;
     }
-    p { color: #9a9a9a; font-family: Arial, sans-serif; font-size: 14px; max-width: 320px; line-height: 1.5; }
+    #landing p { color: #9a9a9a; font-family: Arial, sans-serif; font-size: 14px; max-width: 320px; line-height: 1.5; }
 
     #app {
       display: none;
       position: fixed; top: 0; left: 0; right: 0; bottom: 0;
       width: 100%; height: 100%; border: 0;
-      background: #f3f5f8;
+      background: #f5f4f2;
     }
     body.app #landing { display: none; }
     body.app #app { display: block; }
+
+    /* ===== Экран входа по Face ID (поверх приложения) ===== */
+    .fid {
+      position: fixed; inset: 0; z-index: 10;
+      background: #0b0b0b; color: #f4f1ee;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 40px 24px max(30px, env(safe-area-inset-bottom));
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Arial, sans-serif;
+      text-align: center;
+    }
+    .fid img { width: 104px; height: 104px; border-radius: 26px; box-shadow: 0 10px 30px #0008; }
+    .fid .t1 { font: 700 28px Georgia, 'Times New Roman', serif; margin-top: 18px; }
+    .fid .t2 { font-size: 12px; letter-spacing: 3px; color: #8d8985; margin-top: 4px; }
+    .fid .face {
+      margin-top: 56px; width: 92px; height: 92px; border-radius: 26px; border: 0;
+      background: #1d1d1d; display: grid; place-items: center; cursor: pointer;
+    }
+    .fid .face:active { transform: scale(.95); }
+    .fid .face svg { width: 54px; height: 54px; fill: none; stroke: #c24a43; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .fid .main {
+      margin-top: 22px; width: 100%; max-width: 320px; padding: 16px; border: 0; border-radius: 14px;
+      background: #c24a43; color: #fff; font-size: 17px; font-weight: 600; cursor: pointer;
+    }
+    .fid .main:active { transform: scale(.97); }
+    .fid .status { min-height: 20px; margin-top: 14px; font-size: 14px; color: #8d8985; }
+    .fid .status.err { color: #ff8a80; }
+    .fid .link {
+      margin-top: 10px; padding: 10px; border: 0; background: none;
+      color: #f4f1ee; font-size: 16px; font-weight: 500; cursor: pointer;
+    }
+    .fid .small { margin-top: auto; padding: 10px; border: 0; background: none; color: #6b6763; font-size: 13px; cursor: pointer; }
+    .fid .spacer { flex: 1; }
+
+    /* ===== Предложение включить Face ID ===== */
+    .sheet-bg {
+      position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.45);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .sheet {
+      width: 100%; max-width: 520px; background: #fff; color: #1c1c1e;
+      border-radius: 24px 24px 0 0; padding: 26px 22px max(26px, env(safe-area-inset-bottom));
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", Arial, sans-serif; text-align: center;
+      animation: up .25s ease;
+    }
+    @keyframes up { from { transform: translateY(100%); } to { transform: none; } }
+    .sheet svg { width: 56px; height: 56px; fill: none; stroke: #b8433d; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .sheet h3 { margin: 10px 0 6px; font-size: 21px; }
+    .sheet p { margin: 0 0 18px; color: #6b6b70; font-size: 15px; line-height: 1.45; }
+    .sheet button {
+      display: block; width: 100%; padding: 15px; margin-top: 8px; border: 0; border-radius: 14px;
+      font-size: 16px; font-weight: 600; cursor: pointer;
+    }
+    .sheet .yes { background: #b8433d; color: #fff; }
+    .sheet .no { background: #efedea; color: #1c1c1e; }
+    .sheet .msg { min-height: 18px; margin-top: 10px; font-size: 14px; color: #b3261e; }
+
+    .toast {
+      position: fixed; left: 16px; right: 16px; top: max(16px, env(safe-area-inset-top)); z-index: 30;
+      background: #1c1c1e; color: #fff; padding: 14px 16px; border-radius: 14px;
+      font: 15px -apple-system, Arial, sans-serif; text-align: center; box-shadow: 0 8px 30px #0006;
+    }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
@@ -55,6 +118,36 @@
 
   <iframe id="app" title="BPrimo Dance Studio" allow="camera; clipboard-write; web-share"></iframe>
 
+  <!-- Вход по Face ID -->
+  <div id="fid" class="fid hidden">
+    <div class="spacer"></div>
+    <img src="logo.png" alt="BPrimo">
+    <div class="t1">BPrimo</div>
+    <div class="t2">DANCE STUDIO</div>
+    <button class="face" id="fidFace" aria-label="Face ID">
+      <svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M9 9v1.5M15 9v1.5M12 9v4h-1M9.5 16c1.4 1 3.6 1 5 0"/></svg>
+    </button>
+    <button class="main" id="fidBtn">Войти</button>
+    <div class="status" id="fidStatus"></div>
+    <button class="link" id="fidPin">Ввести PIN</button>
+    <div class="spacer"></div>
+    <button class="small" id="fidOff">Отключить быстрый вход</button>
+  </div>
+
+  <!-- Предложение включить Face ID -->
+  <div id="sheetBg" class="sheet-bg hidden">
+    <div class="sheet">
+      <svg viewBox="0 0 24 24"><path d="M4 8V6a2 2 0 012-2h2M16 4h2a2 2 0 012 2v2M20 16v2a2 2 0 01-2 2h-2M8 20H6a2 2 0 01-2-2v-2M9 9v1.5M15 9v1.5M12 9v4h-1M9.5 16c1.4 1 3.6 1 5 0"/></svg>
+      <h3 id="sheetTitle">Быстрый вход?</h3>
+      <p id="sheetText">В следующий раз не нужно будет вводить PIN.</p>
+      <button class="yes" id="sheetYes">Включить</button>
+      <button class="no" id="sheetNo">Не сейчас</button>
+      <div class="msg" id="sheetMsg"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
   <script>
     const APP_URL = 'https://script.google.com/macros/s/AKfycbxwwCjRbsbEEitckhPzRGmnJEu6DHvVb85anT2-hboTeaPLSKW4sIeYoNJ1ioy2R_h3/exec';
 
@@ -63,9 +156,271 @@
       new URLSearchParams(location.search).get('launch') === '1' ||
       window.matchMedia('(display-mode: standalone)').matches;
 
+    /* ================= Face ID ================= */
+    // PIN хранится на этом телефоне только в зашифрованном виде.
+    // Ключ для расшифровки выдаёт iPhone после Face ID (passkey + PRF).
+
+    const STORE_KEY = 'bprimo_faceid_v1';
+    const SKIP_KEY = 'bprimo_faceid_skip';
+    const SKIP_DAYS = 30;
+
+    const $ = id => document.getElementById(id);
+
+    // iPhone/iPad → Face ID, Android и остальные → отпечаток пальца
+    const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const BIO = IS_IOS ? 'Face ID' : 'отпечатку пальца';      // «войти по …»
+    const BIO_NAME = IS_IOS ? 'Face ID' : 'отпечаток пальца';  // «подтвердите …»
+    const SHEET_HINT = IS_IOS
+      ? 'В следующий раз не нужно будет вводить PIN — достаточно посмотреть на телефон.'
+      : 'В следующий раз не нужно будет вводить PIN — достаточно приложить палец.';
+
+    function load(key) { try { return JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { return null; } }
+    function save(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
+    function drop(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+    let rec = load(STORE_KEY);   // { id, salt, iv, ct }
+    let innerWin = null;         // окно приложения (страница Google)
+    let innerOrigin = null;
+    let pendingPin = null;
+    let enrollPin = null;
+    let enrollCred = null;       // ключ создан, но ещё нужен второй Face ID
+
+    const b64 = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const unb64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+    const rand = n => crypto.getRandomValues(new Uint8Array(n));
+
+    const fidSupported = (async () => {
+      try {
+        return !!(window.PublicKeyCredential && window.crypto && crypto.subtle &&
+          await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());
+      } catch (e) { return false; }
+    })();
+
+    function toast(text) {
+      const t = $('toast');
+      t.textContent = text;
+      t.classList.remove('hidden');
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => t.classList.add('hidden'), 4500);
+    }
+
+    function status(text, isErr) {
+      $('fidStatus').textContent = text || '';
+      $('fidStatus').classList.toggle('err', !!isErr);
+    }
+
+    function showFid(show) {
+      $('fid').classList.toggle('hidden', !show);
+      if (show) status('');
+    }
+
+    function sendToInner(msg) {
+      if (!innerWin || !innerOrigin) return false;
+      innerWin.postMessage(Object.assign({ bp: 1 }, msg), innerOrigin);
+      return true;
+    }
+
+    function sendPin(pin) {
+      if (!sendToInner({ type: 'pin', pin: pin })) pendingPin = pin;
+    }
+
+    async function aesKey(prfOut) {
+      return crypto.subtle.importKey('raw', prfOut, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+    }
+
+    // Face ID → секрет из passkey (PRF)
+    async function getSecret(credId, salt) {
+      const cred = await navigator.credentials.get({
+        publicKey: {
+          challenge: rand(32),
+          rpId: location.hostname,
+          allowCredentials: [{ type: 'public-key', id: credId }],
+          userVerification: 'required',
+          timeout: 60000,
+          extensions: { prf: { eval: { first: salt } } }
+        }
+      });
+      const ext = cred.getClientExtensionResults();
+      const out = ext && ext.prf && ext.prf.results && ext.prf.results.first;
+      if (!out) throw new Error('NO_PRF');
+      return out;
+    }
+
+    function errorText(err) {
+      if (!err) return 'Не получилось';
+      if (err.name === 'NotAllowedError' || err.name === 'AbortError') return 'Отменено. Нажмите ещё раз.';
+      if (err.message === 'NO_PRF') return IS_IOS
+        ? 'Этот iPhone не поддерживает вход по Face ID (нужен iOS 18 или новее).'
+        : 'Этот телефон не поддерживает быстрый вход. Откройте приложение через Chrome и обновите Chrome.';
+      return 'Не получилось: ' + (err.message || err.name);
+    }
+
+    // ---------- Вход ----------
+    async function unlockWithFaceId(auto) {
+      if (!rec) { showFid(false); return; }
+      if (auto !== true) status('Проверяем ' + BIO_NAME + '...');
+      try {
+        const secret = await getSecret(unb64(rec.id), unb64(rec.salt));
+        const key = await aesKey(secret);
+        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(rec.iv) }, key, unb64(rec.ct));
+        status('Входим...');
+        sendPin(new TextDecoder().decode(plain));
+      } catch (err) {
+        // При автозапуске iPhone может не показать Face ID без нажатия — тогда просто ждём кнопку
+        if (auto === true && (err.name === 'NotAllowedError' || err.name === 'AbortError')) status('');
+        else status(errorText(err), true);
+      }
+    }
+
+    // ---------- Включение ----------
+    async function finishEnroll(credId, secret, salt) {
+      const key = await aesKey(secret);
+      const iv = rand(12);
+      const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, key, new TextEncoder().encode(enrollPin));
+      rec = { id: b64(credId), salt: b64(salt), iv: b64(iv), ct: b64(ct) };
+      save(STORE_KEY, rec);
+      drop(SKIP_KEY);
+      enrollPin = null;
+      enrollCred = null;
+      $('sheetBg').classList.add('hidden');
+      toast('✅ Вход по ' + BIO + ' включён');
+    }
+
+    async function enroll() {
+      const msg = $('sheetMsg');
+      msg.textContent = '';
+      try {
+        // Шаг 2 (если понадобился): второй Face ID для получения ключа
+        if (enrollCred) {
+          const secret = await getSecret(enrollCred.id, enrollCred.salt);
+          await finishEnroll(enrollCred.id, secret, enrollCred.salt);
+          return;
+        }
+
+        const salt = rand(32);
+        const cred = await navigator.credentials.create({
+          publicKey: {
+            challenge: rand(32),
+            rp: { name: 'BPrimo', id: location.hostname },
+            user: { id: rand(16), name: 'BPrimo', displayName: 'BPrimo Dance Studio' },
+            pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+            authenticatorSelection: { authenticatorAttachment: 'platform', residentKey: 'preferred', userVerification: 'required' },
+            timeout: 60000,
+            extensions: { prf: { eval: { first: salt } } }
+          }
+        });
+
+        const ext = cred.getClientExtensionResults();
+        const out = ext && ext.prf && ext.prf.results && ext.prf.results.first;
+        if (out) {
+          await finishEnroll(cred.rawId, out, salt);
+          return;
+        }
+        if (!(ext && ext.prf && ext.prf.enabled)) throw new Error('NO_PRF');
+
+        // Ключ создан — нужен ещё один Face ID
+        enrollCred = { id: new Uint8Array(cred.rawId), salt: salt };
+        try {
+          const secret = await getSecret(enrollCred.id, salt);
+          await finishEnroll(enrollCred.id, secret, salt);
+        } catch (err) {
+          $('sheetYes').textContent = 'Подтвердить ' + BIO_NAME + ' ещё раз';
+          msg.style.color = '#6b6b70';
+          msg.textContent = 'Почти готово — нажмите кнопку ещё раз.';
+        }
+      } catch (err) {
+        msg.style.color = '#b3261e';
+        msg.textContent = errorText(err);
+      }
+    }
+
+    function offerEnroll(pin) {
+      enrollPin = pin;
+      enrollCred = null;
+      $('sheetYes').textContent = 'Включить';
+      $('sheetMsg').textContent = '';
+      $('sheetBg').classList.remove('hidden');
+    }
+
+    function skipped() {
+      const t = load(SKIP_KEY);
+      return t && (Date.now() - t) < SKIP_DAYS * 86400000;
+    }
+
+    // ---------- Сообщения от приложения ----------
+    window.addEventListener('message', async e => {
+      let host = '';
+      try { host = new URL(e.origin).hostname; } catch (err) { return; }
+      if (!e.origin.startsWith('https://') || !host.endsWith('.googleusercontent.com')) return;
+      const d = e.data;
+      if (!d || d.bp !== 1) return;
+
+      if (d.type === 'hello') {
+        innerWin = e.source;
+        innerOrigin = e.origin;
+        const ok = await fidSupported;
+        sendToInner({ type: 'caps', offerEnroll: ok && !rec && !skipped() });
+        if (pendingPin) { sendToInner({ type: 'pin', pin: pendingPin }); pendingPin = null; }
+      }
+
+      if (d.type === 'unlocked') {
+        showFid(false);
+        if (d.pin && !rec && (await fidSupported)) offerEnroll(String(d.pin));
+      }
+
+      if (d.type === 'locked') {
+        if (rec) showFid(true);
+        if (!rec && (await fidSupported) && !skipped()) sendToInner({ type: 'caps', offerEnroll: true });
+      }
+
+      if (d.type === 'pinFailed' && d.viaFid) {
+        if (d.error === 'Неверный PIN') {
+          // PIN поменяли — старый сохранённый больше не подходит
+          rec = null;
+          drop(STORE_KEY);
+          showFid(false);
+          toast('PIN изменился. Войдите по PIN — и включите вход по ' + BIO + ' заново.');
+          sendToInner({ type: 'caps', offerEnroll: true });
+        } else {
+          showFid(true);
+          status(d.error === 'network' ? 'Нет связи с сервером. Попробуйте ещё раз.' : d.error, true);
+        }
+      }
+    });
+
+    // ---------- Кнопки ----------
+    $('fidBtn').onclick = () => unlockWithFaceId(false);
+    $('fidFace').onclick = () => unlockWithFaceId(false);
+    $('fidPin').onclick = () => showFid(false);
+    $('fidOff').onclick = () => {
+      rec = null;
+      drop(STORE_KEY);
+      showFid(false);
+      toast('Вход по ' + BIO + ' отключён. Ключ «blez52.github.io» можно удалить в ' + (IS_IOS ? 'приложении «Пароли».' : 'Менеджере паролей Google.'));
+    };
+    $('sheetYes').onclick = enroll;
+    $('sheetNo').onclick = () => {
+      save(SKIP_KEY, Date.now());
+      enrollPin = null;
+      $('sheetBg').classList.add('hidden');
+    };
+
+    // Надписи под телефон
+    $('fidBtn').textContent = 'Войти по ' + BIO;
+    $('fidFace').setAttribute('aria-label', BIO_NAME);
+    $('fidOff').textContent = 'Отключить вход по ' + BIO;
+    $('sheetTitle').textContent = 'Входить по ' + BIO + '?';
+    $('sheetText').textContent = SHEET_HINT;
+
+    /* ================= Запуск ================= */
     if (asApp) {
       document.body.classList.add('app');
-      document.getElementById('app').src = APP_URL;
+      $('app').src = APP_URL;
+      if (rec) {
+        showFid(true);
+        unlockWithFaceId(true);   // если iPhone разрешит — Face ID спросится сразу
+      }
     }
   </script>
 </body>
