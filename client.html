@@ -16,9 +16,31 @@
     #app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #f5f4f2; }
     #load { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
       font: 15px -apple-system, Arial, sans-serif; color: #8e8a86; }
+    #landing { position: fixed; inset: 0; z-index: 5; display: none; flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px; text-align: center; background: #f5f4f2; font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif; color: #1c1c1e; }
+    #landing img { width: 150px; height: 150px; border-radius: 34px; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+    #landing h1 { font: 700 26px Georgia, serif; margin: 22px 0 4px; }
+    #landing .sub { color: #8e8a86; font-size: 15px; }
+    #landing a.btn { display: block; margin-top: 28px; padding: 16px 34px; border-radius: 14px; background: #b94a3e; color: #fff;
+      text-decoration: none; font-weight: 700; font-size: 18px; box-shadow: 0 6px 18px rgba(185,74,62,.3); }
+    #landing .how { margin-top: 26px; color: #6f6a66; font-size: 14.5px; line-height: 1.6; max-width: 330px; }
+    #landing .how b { color: #1c1c1e; }
+    body.landing #landing { display: flex; }
+    body.landing #load { display: none; }
   </style>
 </head>
 <body>
+  <div id="landing">
+    <img src="client-icon-180.png" alt="BPrimo">
+    <h1>BPrimo Dance Studio</h1>
+    <div class="sub">Расписание, запись, аренда зала, ваш абонемент</div>
+    <a class="btn" id="openBtn" href="client.html?launch=1">Открыть приложение</a>
+    <div class="how">
+      Добавить иконку на экран:<br>
+      <b>iPhone</b> - Safari → «Поделиться» → «На экран Домой».<br>
+      <b>Android</b> - Chrome → ⋮ → «Добавить на главный экран».
+    </div>
+  </div>
   <div id="load">BPrimo Dance Studio</div>
   <iframe id="app" title="BPrimo Dance Studio" allow="clipboard-write; web-share"></iframe>
   <script>
@@ -34,9 +56,21 @@
       else t = localStorage.getItem(KEY) || '';
     } catch (e) {}
 
+    // Открыто в браузере (не с иконки) - сначала приветственная страница
+    const standalone = window.navigator.standalone === true || params.get('launch') === '1' ||
+      window.matchMedia('(display-mode: standalone)').matches;
+    document.getElementById('openBtn').href = 'client.html?launch=1' + (t ? '&t=' + encodeURIComponent(t) : '');
+    if (!standalone) {
+      document.body.classList.add('landing');
+    } else {
+      startApp();
+    }
+
+    function startApp() {
     const frame = document.getElementById('app');
     frame.onload = () => { document.getElementById('load').style.display = 'none'; };
     frame.src = CLIENT_URL + (t ? '?t=' + encodeURIComponent(t) : '');
+    }
   </script>
 </body>
 </html>
