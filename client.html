@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>BPrimo</title>
+  <link rel="apple-touch-icon" href="client-icon-180.png">
+  <link rel="icon" href="client-icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="BPrimo">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#f5f4f2">
+  <style>
+    html, body { margin: 0; height: 100%; background: #f5f4f2; }
+    #app { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #f5f4f2; }
+    #load { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+      font: 15px -apple-system, Arial, sans-serif; color: #8e8a86; }
+  </style>
+</head>
+<body>
+  <div id="load">BPrimo Dance Studio</div>
+  <iframe id="app" title="BPrimo Dance Studio" allow="clipboard-write; web-share"></iframe>
+  <script>
+    // Ссылка на клиентское приложение (Apps Script, развертывание «BPrimo Клиенты»)
+    const CLIENT_URL = 'https://script.google.com/macros/s/AKfycbwyR12RjWsoO_JAG_MUj9tK5uzMNSbpALNLaaBbRVwuPkyC7EhIFe6RbdDrVIVJBuUnqg/exec';
+
+    // Личный токен из ссылки ?t=… запоминаем, чтобы профиль открывался и с иконки
+    const KEY = 'bprimo_client_token';
+    const params = new URLSearchParams(location.search);
+    let t = (params.get('t') || '').replace(/[^A-Za-z0-9-]/g, '');
+    try {
+      if (t) localStorage.setItem(KEY, t);
+      else t = localStorage.getItem(KEY) || '';
+    } catch (e) {}
+
+    const frame = document.getElementById('app');
+    frame.onload = () => { document.getElementById('load').style.display = 'none'; };
+    frame.src = CLIENT_URL + (t ? '?t=' + encodeURIComponent(t) : '');
+  </script>
+</body>
+</html>
